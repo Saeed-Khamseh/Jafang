@@ -2,9 +2,9 @@
 
 ## Current Status
 
-- Current phase: Phase 1 — Dictionary Pipeline (complete; awaiting approval for Phase 2)
+- Current phase: Phase 2 — Initial Rhyme Engine (implementation verified locally; awaiting remote CI)
 - Last updated: 2026-12-23
-- Deployment status: site and versioned dictionary live and verified; CI and deployment passed.
+- Deployment status: Phase 1 site and dictionary live; Phase 2 engine CI/deployment pending verification.
 
 ## Phase Checklist
 
@@ -29,7 +29,7 @@
 - Direct repository write access is available through the GitHub connector. CLI authentication is not needed.
 - No infrastructure or deployment blockers remain.
 - Obtain owner approval of the proposed MIT code license before finalizing LICENSE.
-- Await explicit owner approval before starting Phase 2.
+- Phase 2 approved by owner. Await CI and real-dictionary integration test verification; then stop for approval before Phase 3.
 - Upstream constituent data redistribution clearance is not fully established; publication relies on the source dataset’s GPL declaration. See DATA_LICENSES.md for attribution and outstanding issues.
 
 ## Architecture Decisions
@@ -38,7 +38,8 @@
 - Node built-in test runner avoids an additional runtime/test framework dependency.
 - System Persian-capable sans-serif font stack; a bundled Persian font can be selected later after license verification.
 - Phase 1: Python 3.12 standard library only; pinned CSV checksum, JSONL canonical representation, compact JSON/Gzip runtime artifact, and reverse-phoneme order.
-- Runtime files generated at deploy time; no large source/intermediate files in Git. No runtime external API, engine, service worker or rhyme selector yet.
+- Runtime files generated at deploy time; no large source/intermediate files in Git. No runtime external API, service worker or rhyme selector yet.
+- Phase 2 engine: validate Gzip and schema, normalized lookup using sorted Uint32Array row IDs, binary suffix bounds over reversed-phoneme ordered records; exact grouped counts and pagination.
 
 ## UI Decisions
 
@@ -61,6 +62,8 @@ Local environment: Node v24.24.0, npm 11.21.3.
 - Phase 1 Python unit tests: 8 passed (normalization, alignment, metadata, deterministic fixture and schema validation); existing TypeScript build and 3 smoke tests passed. Two complete real-data builds produced byte-identical canonical JSONL, runtime JSON, Gzip, manifest and report.
 - Phase 1 GitHub CI [51170307756](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51170307756) and Pages [51170307525](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51170307525) both succeeded. Fetched the published manifest, Gzip, license and data notice (all HTTP 200); confirmed compressed and uncompressed SHA-256, full runtime schema, count and the three sample word pronunciation groups. Live gzip SHA-256: `9ddcd8264bda717ed5d12e0cabe429380ddfb9507c33d2e70bcc1cbd39c50356`.
 
+- Phase 2: 14 Node tests passed (11 new engine tests plus 3 landing tests); 3 real-dictionary integration tests passed, including 60 deterministic full-scan comparisons; 8 Python pipeline tests remain.
+
 ## Data Sources and Versions
 
 - KaamelDict: revision `1c5a439e831ecbec7e0ea7c79d1c9e22ed67d824`, CSV SHA-256 `d5f6982ba93d94d8de19bceac2d0c843857a0b2ea751e9e1c3876fc0514d22c9`.
@@ -69,7 +72,7 @@ Local environment: Node v24.24.0, npm 11.21.3.
 - 858 duplicate normalized entries merged; one malformed pronunciation and 20 empty pronunciation lists excluded. 169 metadata-length mismatches across 85 rows.
 - Source lists three pronunciations for گل (gel, gol, gal); the latter is not verified. Source metadata cannot be reliably assigned where array lengths differ.
 - Source license is GPL without version, GPL v3 selected for the transformed data; separate upstream rights uncertainties documented.
-- See [DATA_LICENSES.md](DATA_LICENSES.md) and [docs/dictionary.md](docs/dictionary.md).
+- See [DATA_LICENSES.md](DATA_LICENSES.md), [docs/dictionary.md](docs/dictionary.md), and [docs/engine.md](docs/engine.md).
 
 ## Performance Measurements
 
@@ -80,12 +83,12 @@ Local production Vite build: 114 ms (one run, not a browser benchmark).
 - Phase 1 source: 9,519,631 bytes; canonical: 39,435,837 bytes; runtime JSON: 6,621,885 bytes; runtime Gzip: 1,296,762 bytes. Word-sorted Gzip: 1,219,055 bytes.
 - Rule-derived unique alignments: 70,739 records (59.3%); unknown: 48,512.
 - Full generator local wall time: 25.82 s on Python 3.12.16; not a browser or search benchmark.
-- Search and browser initialization performance will be measured in Phases 2 and 4.
+- Phase 2 Node 24.24.0 benchmark on Xeon Platinum 8573C: 915.84 ms verified Gzip initialization, 27.37 MiB heap + 0.74 MiB ArrayBuffer after GC; 500 mixed searches, median 0.0498 ms vs linear 1.2223 ms, p95 3.2506 ms, max 8.8508 ms. Lookup median 0.0472 ms. Browser measurements remain for Phase 4. See docs/engine.md.
 
 ## Known Issues and Limitations
 
 - UI is still only a landing page. There is intentionally no rhyme search.
-- Full visual and interaction testing will take place during Phase 3. Dictionary data is generated; no engine or PWA functionality has been implemented.
+- Full visual and interaction testing will take place during Phase 3. Dictionary and independent phonetic engine are implemented; no search UI or PWA functionality yet.
 - Dataset pronunciation quality is not manually verified. Alignment is a conservative rule-derived mapping, not a linguistic annotation; unknown mappings are omitted. Upstream licensing questions remain.
 
 ## Recent Commits
@@ -95,6 +98,7 @@ Local production Vite build: 114 ms (one run, not a browser benchmark).
 - `0010ace66bf727ea2635d269a7b154f86d8c4f30` — Record verified CI results and Pages configuration blocker (subsequently resolved).
 - `12778f27d01022c39e216c86dea43cb23cda45c8` — Complete Phase 0 after verified GitHub Pages deployment.
 - `faa99df4911659cfbb748fbc21a6b7e991acd996` — Implement reproducible Persian dictionary pipeline and publish versioned artifacts.
+- `f594f14def0f2d4a0e16a1021816949b41535441` — Complete Phase 1 after verifying published dictionary and checksums.
 
 ## Deployment
 
@@ -105,7 +109,7 @@ Actual status: site and dictionary deployed and verified.
 
 ## Next Action
 
-Phase 1 technical deliverables complete. Wait for explicit approval before implementing the Phase 2 framework-independent lookup and phonetic suffix engine. Document data limitations and preserve pronunciation distinctions.
+Verify Phase 2 remote CI, real dictionary integration tests and deployment, then mark the phase complete and await owner approval before Phase 3.
 
 ## Development Log
 
@@ -116,3 +120,5 @@ Phase 1 technical deliverables complete. Wait for explicit approval before imple
 2026-12-23: Owner approved Phase 1. Pinned dictionary inspected, pipeline implemented and locally generated, with source checksums, normalization, conservative alignment, canonical records, compact Gzip and validation. Public deployment configured.
 
 2026-12-23: Remote CI and Pages deployment passed, live artifact downloaded and validated with SHA-256 and schema checks. Phase 1 complete; awaiting Phase 2 approval.
+
+2026-12-23: Owner approved Phase 2. Framework-independent engine implemented, tested against pinned real data, optimized for memory, and benchmarked. Remote verification pending.

@@ -24,6 +24,7 @@ jobs:
           python-version: "3.12"
       - run: python -m unittest discover -s tests/python -v
       - run: python scripts/build_dictionary.py
+      - run: npm run test:dictionary
       - run: python scripts/stage_dictionary.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

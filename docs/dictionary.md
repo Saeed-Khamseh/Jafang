@@ -54,7 +54,7 @@ A UTF-8 JSON array of records, each with either two or four fields:
 - Optional index 2: rule-derived marked written form, not a manually checked dictionary spelling.
 - Optional index 3: monotonic zero-based code-point offsets in the normalized written form, one for each phoneme. Several phonemes may refer to a single letter; short vowel /o/ can be represented by the letter و, and may not need an added damma. For source spellings with explicit marks, unmatched letters, separators, or ambiguous mapping, these fields are omitted rather than guessed. Correctness is limited to the supported alignment rules.
 
-The rows are sorted by the reversed phoneme string, then word and phoneme ascending. This permits testing binary suffix search in Phase 2 without a serialized duplicate suffix index. No search engine is implemented yet.
+The rows are sorted by the reversed phoneme string, then word and phoneme ascending. This permits testing binary suffix search in Phase 2 without a serialized duplicate suffix index. The [Phase 2 engine](engine.md) uses binary suffix bounds on this ordering without a duplicate serialized suffix index.
 
 The rich canonical record retains source spelling and line/index, source phoneme tuples, POS and probability when unambiguously aligned with the pronunciation list, raw unassigned metadata when array lengths disagree, and a source-provided `nodiff` flag. Source pronunciations are marked `source-unverified`; a unique alignment is a rule-derived mapping, not native-speaker verification of the pronunciation.
 

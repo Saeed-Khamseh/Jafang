@@ -4,7 +4,7 @@
 
 An open-source-in-intent, lightweight, offline-first Persian phonetic rhyme finder under development.
 
-**Status:** Phase 1 — dictionary pipeline. The UI remains a landing page; rhyme search begins in Phase 2.
+**Status:** Phase 2 — initial phonetic rhyme engine. The UI remains a landing page; the public search interface begins in Phase 3.
 
 ## Development
 
@@ -23,6 +23,10 @@ The Vite production base is `/Jafang/` to support the repository's GitHub Pages 
 ## Dictionary pipeline
 
 Requires Python 3.12 (standard library only). Run `python -m unittest discover -s tests/python -v` and `python scripts/build_dictionary.py` to recreate the versioned dictionary. See [schema and reproduction instructions](docs/dictionary.md) and [dataset provenance and licensing](DATA_LICENSES.md).
+
+## Rhyme engine
+
+The DOM-independent TypeScript engine is in `src/engine/`. See [engine API, examples, tests and benchmark](docs/engine.md). Run `npm run test:dictionary` after generating the real dictionary and `npm run benchmark:engine` to measure search performance locally.
 
 ## Deployment
 
