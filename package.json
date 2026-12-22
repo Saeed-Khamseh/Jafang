@@ -1,6 +1,6 @@
 {
   "name": "jafang",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,13 +10,18 @@
     "test": "npm run build && node --test tests/*.test.mjs",
     "preview": "vite preview",
     "test:dictionary": "node --test tests/real-dictionary.mjs",
-    "benchmark:engine": "node --expose-gc benchmarks/engine.mjs"
+    "benchmark:engine": "node --expose-gc benchmarks/engine.mjs",
+    "test:ui": "node --test tests/ui.mjs"
   },
   "engines": {
     "node": ">=24 <25"
   },
   "devDependencies": {
+    "playwright": "1.58.2",
     "typescript": "5.9.3",
     "vite": "7.3.8"
+  },
+  "dependencies": {
+    "@fontsource-variable/vazirmatn": "5.3.1"
   }
 }

@@ -10,10 +10,10 @@ test('landing page identifies Persian language and RTL direction', () => {
   assert.match(html, /<html\b[^>]*lang="fa"[^>]*dir="rtl"/);
 });
 
-test('landing page contains the brand, motto, and honest development status', () => {
+test('landing page contains the brand, motto, and loading status', () => {
   assert.match(html, /<h1>جفنگ/);
   assert.ok(html.includes('چون قافیه تنگ آید، شاعر به جفنگ آید.'));
-  assert.ok(html.includes('در دست توسعه'));
+  assert.ok(html.includes('در حال بارگیری واژه‌نامه'));
 });
 
 test('built assets resolve beneath the GitHub Pages repository base', () => {
@@ -24,5 +24,5 @@ test('built assets resolve beneath the GitHub Pages repository base', () => {
     assert.ok(existsSync(resolve(dist, path.slice('/Jafang/'.length))), path);
   }
   assert.doesNotMatch(html, /src="\/src\//);
-  assert.doesNotMatch(html, /(?:src|href)="https?:\/\//);
+  assert.doesNotMatch(html, /<(?:script|link)\b[^>]*(?:src|href)="https?:\/\//);
 });

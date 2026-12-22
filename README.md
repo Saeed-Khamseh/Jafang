@@ -4,7 +4,7 @@
 
 An open-source-in-intent, lightweight, offline-first Persian phonetic rhyme finder under development.
 
-**Status:** Phase 2 — initial phonetic rhyme engine. The UI remains a landing page; the public search interface begins in Phase 3.
+**Status:** v0.1.0 — minimal Persian phonetic rhyme finder (Phase 3). The search interface uses the real dictionary; offline installation belongs to Phase 4.
 
 ## Development
 
@@ -27,6 +27,12 @@ Requires Python 3.12 (standard library only). Run `python -m unittest discover -
 ## Rhyme engine
 
 The DOM-independent TypeScript engine is in `src/engine/`. See [engine API, examples, tests and benchmark](docs/engine.md). Run `npm run test:dictionary` after generating the real dictionary and `npm run benchmark:engine` to measure search performance locally.
+
+## Browser integration tests
+
+After generating the dictionary, run `npm run build && python scripts/stage_dictionary.py`, then `npx playwright install --with-deps chromium --only-shell` and `npm run test:ui`. The tests use isolated Chromium to exercise desktop and mobile interaction with the built app. For local development, stage the generated dictionary into `public/dictionary` (do not commit generated files).
+
+The UI uses Vazirmatn Variable, bundled locally under the SIL Open Font License 1.1; see [font license](public/licenses/Vazirmatn-OFL.txt). No runtime external calls are needed other than fetching the same-origin dictionary.
 
 ## Deployment
 

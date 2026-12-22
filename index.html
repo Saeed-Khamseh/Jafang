@@ -1,18 +1,45 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="جفنگ، قافیه‌یاب فارسی متن‌باز؛ در دست توسعه." />
-    <meta name="color-scheme" content="light dark" />
-    <title>جفنگ | قافیه‌یاب فارسی</title>
-  </head>
-  <body>
-    <main class="landing">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="جفنگ، قافیه‌یاب آوایی فارسی؛ با انتخاب تلفظ و بخش مشترک آوایی." />
+  <meta name="color-scheme" content="light dark" />
+  <title>جفنگ | قافیه‌یاب فارسی</title>
+</head>
+<body>
+  <header class="topbar"><button id="theme" class="icon-button" aria-label="تغییر پوسته" title="تغییر پوسته">☾</button><a href="https://github.com/Saeed-Khamseh/Jafang" class="source">گیت‌هاب ↗</a></header>
+  <main>
+    <header class="brand">
       <h1>جفنگ<span class="accent" aria-hidden="true">.</span></h1>
       <p class="motto">«چون قافیه تنگ آید، شاعر به جفنگ آید.»</p>
-      <p class="status">قافیه‌یاب فارسی؛ در دست توسعه</p>
-    </main>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+    </header>
+    <section class="search-panel" aria-label="واژه و تلفظ">
+      <label for="word">واژه</label>
+      <div class="input-wrap"><input id="word" type="text" placeholder="مثلاً مُرد" autocomplete="off" spellcheck="false" maxlength="160" /><button id="clear" class="icon-button" aria-label="پاک کردن واژه" hidden>×</button></div>
+      <p id="status" class="status" role="status">در حال بارگیری واژه‌نامه…</p>
+      <button id="retry" hidden>تلاش دوباره</button>
+      <div id="selector" hidden>
+        <div class="selector-heading"><span>تلفظ <bdi id="pronunciation" class="phonetic-code"></bdi></span><button id="alternatives" class="subtle" hidden>تلفظ‌های دیگر ▾</button></div>
+        <div class="track-scroll"><div id="track" class="phonetic-track" dir="rtl"></div></div>
+        <p id="selector-note" class="hint">مرز را بکشید یا روی خانه‌ها بزنید تا بخش مشترک را انتخاب کنید.</p>
+      </div>
+    </section>
+    <section id="results" class="results" aria-label="نتایج جستجو" hidden>
+      <div class="results-head"><div><h2>هم‌آواها</h2><p id="count" role="status"></p></div><button id="copy-all" class="subtle">کپی همه</button></div>
+      <div class="filters">
+        <label for="length">حداکثر تعداد حروف <select id="length"><option value="">بدون محدودیت</option></select></label>
+        <label class="toggle"><input id="diacritics" type="checkbox" /> نمایش اعراب</label>
+      </div>
+      <div id="result-grid" class="result-grid"></div>
+      <p id="empty-results" class="hint" hidden>واژه‌ای با این بخش آوایی و محدودیت پیدا نشد.</p>
+      <nav id="pagination" class="pagination" aria-label="صفحات نتایج" hidden><button id="previous">قبلی</button><span id="page"></span><button id="next">بعدی</button></nav>
+      <p class="hint caveat">نتایج بر اساس شباهت آوایی‌اند، نه قواعد کامل قافیهٔ شعر.</p>
+    </section>
+    <footer><span>نسخهٔ ۰٫۱٫۰</span><a href="dictionary/DATA_LICENSES.md">منبع واژه‌نامه</a><a href="licenses/Vazirmatn-OFL.txt">مجوز فونت</a></footer>
+  </main>
+  <div id="menu" class="pronunciation-menu" role="dialog" aria-label="انتخاب تلفظ" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
 </html>

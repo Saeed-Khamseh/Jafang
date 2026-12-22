@@ -28,6 +28,7 @@ export class RhymeEngine {
   readonly #rows: readonly DictionaryRow[];
   readonly #wordOrder: Uint32Array;
   readonly #lengths: Uint16Array;
+  readonly maxWrittenLength: number;
 
   private constructor(rows: readonly DictionaryRow[]) {
     this.#rows = rows;
@@ -37,6 +38,7 @@ export class RhymeEngine {
     const keys = rows.map(row => lookupKey(row[0]));
     this.#wordOrder = Uint32Array.from({ length: rows.length }, (_, i) => i);
     for (let i = 0; i < rows.length; i++) this.#lengths[i] = keys[i]!.length;
+    this.maxWrittenLength = this.#lengths.reduce((max, n) => Math.max(max, n), 0);
     this.#wordOrder.sort((a, b) => keys[a]! < keys[b]! ? -1 : keys[a]! > keys[b]! ? 1 : a - b);
   }
 

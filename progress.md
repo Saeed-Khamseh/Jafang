@@ -2,9 +2,9 @@
 
 ## Current Status
 
-- Current phase: Phase 2 — Initial Rhyme Engine (complete; awaiting approval for Phase 3)
+- Current phase: Phase 3 — Minimal Web Application (implemented and locally verified; deployment pending)
 - Last updated: 2026-12-23
-- Deployment status: live site and dictionary verified; Phase 2 CI, real-dictionary integration tests and deployment passed.
+- Deployment status: Phase 2 live; Phase 3 production build and local browser integration tests passed; remote deployment pending.
 
 ## Phase Checklist
 
@@ -30,22 +30,22 @@
 - Direct repository write access is available through the GitHub connector. CLI authentication is not needed.
 - No infrastructure or deployment blockers remain.
 - Obtain owner approval of the proposed MIT code license before finalizing LICENSE.
-- Await explicit owner approval before starting Phase 3.
+- Phase 3 owner approval received. Verify the new public deployment before marking Phase 3 complete.
 - Upstream constituent data redistribution clearance is not fully established; publication relies on the source dataset’s GPL declaration. See DATA_LICENSES.md for attribution and outstanding issues.
 
 ## Architecture Decisions
 
 - Vanilla TypeScript 5.9.3, Vite 7.3.8, CSS, Node 24.
 - Node built-in test runner avoids an additional runtime/test framework dependency.
-- System Persian-capable sans-serif font stack; a bundled Persian font can be selected later after license verification.
+- Bundled Vazirmatn Variable Persian font (SIL OFL 1.1); Playwright is a development-only browser test dependency.
 - Phase 1: Python 3.12 standard library only; pinned CSV checksum, JSONL canonical representation, compact JSON/Gzip runtime artifact, and reverse-phoneme order.
-- Runtime files generated at deploy time; no large source/intermediate files in Git. No runtime external API, service worker or rhyme selector yet.
+- Runtime files generated at deploy time; no large source/intermediate files in Git. No runtime external API or service worker; browser fetches same-origin dictionary.
 - Phase 2 engine: validate Gzip and schema, normalized lookup using sorted Uint32Array row IDs, binary suffix bounds over reversed-phoneme ordered records; exact grouped counts and pagination.
 
 ## UI Decisions
 
 - RTL Persian page; prominent brand and motto; teal accent; truthful development status; responsive CSS.
-- Uses automatic system color scheme. The full UI and theme toggle belong to Phase 3.
+- Phase 3: reactive input, same-spelling pronunciation alternatives, integrated RTL draggable phonetic boundary, immediate results, grouping/pagination, maximum written length, diacritics toggle, copy individual/all, system and manually selected themes.
 
 ## Tests and Build Results
 
@@ -64,6 +64,8 @@ Local environment: Node v24.24.0, npm 11.21.3.
 - Phase 1 GitHub CI [51170307756](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51170307756) and Pages [51170307525](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51170307525) both succeeded. Fetched the published manifest, Gzip, license and data notice (all HTTP 200); confirmed compressed and uncompressed SHA-256, full runtime schema, count and the three sample word pronunciation groups. Live gzip SHA-256: `9ddcd8264bda717ed5d12e0cabe429380ddfb9507c33d2e70bcc1cbd39c50356`.
 
 - Phase 2: 14 Node tests passed (11 new engine tests plus 3 landing tests); 3 real-dictionary integration tests passed, including 60 deterministic full-scan comparisons; 8 Python pipeline tests passed. GitHub CI [51173142409](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51173142409) and Pages [51173142329](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51173142329) succeeded, including real-dictionary tests against the newly generated artifact. Live landing page and dictionary manifest returned HTTP 200.
+
+- Phase 3 local: 14 Node tests, 8 Python tests, 3 real-dictionary integration tests, and 3 Chromium browser tests passed (desktop mouse/keyboard, emulated touch/mobile, fetch failure and recovery). Visually inspected the responsive mobile page. Browser dependency is installed in the Pages workflow; production runtime does not include it.
 
 ## Data Sources and Versions
 
@@ -86,10 +88,12 @@ Local production Vite build: 114 ms (one run, not a browser benchmark).
 - Full generator local wall time: 25.82 s on Python 3.12.16; not a browser or search benchmark.
 - Phase 2 Node 24.24.0 benchmark on Xeon Platinum 8573C: 915.84 ms verified Gzip initialization, 27.37 MiB heap + 0.74 MiB ArrayBuffer after GC; 500 mixed searches, median 0.0498 ms vs linear 1.2223 ms, p95 3.2506 ms, max 8.8508 ms. Lookup median 0.0472 ms. Browser measurements remain for Phase 4. See docs/engine.md.
 
+- Phase 3 production assets: HTML 3.56 kB (1.64 kB gzip), CSS 8.50 kB (2.80 kB gzip), JS 19.57 kB (7.87 kB gzip), three local font subsets totaling 102.69 kB. Dictionary unchanged.
+
 ## Known Issues and Limitations
 
-- UI is still only a landing page. There is intentionally no public search interface yet.
-- Full visual and interaction testing will take place during Phase 3. Dictionary and independent phonetic engine are implemented; no search UI or PWA functionality yet.
+- Phase 3 UI implemented; local Chromium desktop and emulated mobile interaction tests passed. PWA/offline installation and worker initialization remain Phase 4.
+- Unknown alignments use phonetic display without invented diacritics or uncertain result highlighting. Results represent phonetic suffix matching, not full classical rhyme rules.
 - Dataset pronunciation quality is not manually verified. Alignment is a conservative rule-derived mapping, not a linguistic annotation; unknown mappings are omitted. Upstream licensing questions remain.
 
 ## Recent Commits
@@ -111,7 +115,7 @@ Actual status: site and dictionary deployed and verified.
 
 ## Next Action
 
-Phase 2 complete. Await explicit owner approval before Phase 3: build the reactive RTL phonetic box selector and results interface using the engine API. Preserve the supported/uncertain pronunciation distinctions.
+Verify Phase 3 deployment, then await explicit owner approval to start Phase 4.
 
 ## Development Log
 
@@ -124,3 +128,5 @@ Phase 2 complete. Await explicit owner approval before Phase 3: build the reacti
 2026-12-23: Remote CI and Pages deployment passed, live artifact downloaded and validated with SHA-256 and schema checks. Phase 1 complete; awaiting Phase 2 approval.
 
 2026-12-23: Owner approved Phase 2. Framework-independent engine implemented, tested against pinned real data, optimized for memory, and benchmarked. Remote CI, real-dictionary tests and deployment all successful. Phase 2 complete; awaiting Phase 3 approval.
+
+2026-12-23: Owner approved Phase 3. Implemented the v0.1.0 browser UI, real dictionary integration, responsive phonetic selector and tests; local tests passed. Awaiting remote deployment verification.
