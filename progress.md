@@ -2,16 +2,16 @@
 
 ## Current Status
 
-- Current phase: Phase 3 — Minimal Web Application (implemented and locally verified; deployment pending)
+- Current phase: Phase 3 — Minimal Web Application (complete; awaiting approval for Phase 4)
 - Last updated: 2026-12-23
-- Deployment status: Phase 2 live; Phase 3 production build and local browser integration tests passed; remote deployment pending.
+- Deployment status: v0.1.0 published, remote CI and browser integration tests passed; public HTML, assets, dictionary and font license verified by HTTP.
 
 ## Phase Checklist
 
 - [x] Phase 0 — Project Infrastructure
 - [x] Phase 1 — Dictionary Pipeline
 - [x] Phase 2 — Initial Rhyme Engine
-- [ ] Phase 3 — Minimal Web Application
+- [x] Phase 3 — Minimal Web Application
 - [ ] Phase 4 — Offline Support and Performance
 
 ## Completed Work
@@ -25,12 +25,14 @@
 - Phase 1: implemented and verified pinned dictionary import, normalization, conservative alignment, canonical records, compact JSON/Gzip, manifest and data documentation. Published the dictionary using CI-generated assets, without committing raw/intermediate files.
 - Phase 2: implemented DOM-independent TypeScript phonetic engine, strict schema/Gzip validation, pronunciation lookup and explicit diacritic constraints, suffix search, independent length filter, grouping, exact counts and pagination. All local/remote tests passed.
 
+- Phase 3: released v0.1.0 with fully functional search UI. Remote CI and Pages verified, including all browser integration tests.
+
 ## Pending Work and Blockers
 
 - Direct repository write access is available through the GitHub connector. CLI authentication is not needed.
 - No infrastructure or deployment blockers remain.
 - Obtain owner approval of the proposed MIT code license before finalizing LICENSE.
-- Phase 3 owner approval received. Verify the new public deployment before marking Phase 3 complete.
+- Await owner approval before beginning Phase 4.
 - Upstream constituent data redistribution clearance is not fully established; publication relies on the source dataset’s GPL declaration. See DATA_LICENSES.md for attribution and outstanding issues.
 
 ## Architecture Decisions
@@ -106,16 +108,19 @@ Local production Vite build: 114 ms (one run, not a browser benchmark).
 - `f594f14def0f2d4a0e16a1021816949b41535441` — Complete Phase 1 after verifying published dictionary and checksums.
 - `67171fdcb16c075714eed28f600d37094b1ec4ed` — Implement independent Persian phonetic rhyme engine and integration tests.
 
+- `e72d1974b1d7110d593af0c3a63820f252af69b2` — Implement Phase 3 search interface.
+- `37997559a4ee1bcdff8045f6d9261d292d70246f` — Use pinned npm Chromium for Pages browser tests.
+
 ## Deployment
 
 Live URL: https://saeed-khamseh.github.io/Jafang/
-Actual status: site and dictionary deployed and verified.
+Actual status: v0.1.0 search interface and dictionary deployed and verified. GitHub CI [51176312769](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51176312769) and Pages [51176312713](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51176312713) passed, including remote browser UI checks. Public index, JS, CSS, manifest, dictionary Gzip and OFL license HTTP 200; JS/CSS bytes equal local production build; gzip hash unchanged.
 - Manifest: https://saeed-khamseh.github.io/Jafang/dictionary/manifest.json
 - Gzip: https://saeed-khamseh.github.io/Jafang/dictionary/dictionary.v0.1.0.json.gz
 
 ## Next Action
 
-Verify Phase 3 deployment, then await explicit owner approval to start Phase 4.
+Phase 3 complete. Await explicit owner approval to start Phase 4: Web Worker, offline/cache support, PWA installation and browser performance measurements.
 
 ## Development Log
 
@@ -130,3 +135,5 @@ Verify Phase 3 deployment, then await explicit owner approval to start Phase 4.
 2026-12-23: Owner approved Phase 2. Framework-independent engine implemented, tested against pinned real data, optimized for memory, and benchmarked. Remote CI, real-dictionary tests and deployment all successful. Phase 2 complete; awaiting Phase 3 approval.
 
 2026-12-23: Owner approved Phase 3. Implemented the v0.1.0 browser UI, real dictionary integration, responsive phonetic selector and tests; local tests passed. Awaiting remote deployment verification.
+
+2026-12-23: Verified remote CI, all browser tests, and Pages deployment after resolving the runner/browser incompatibility. Public HTML and production assets, dictionary manifest and checksum, and font notice verified. Phase 3 complete; awaiting Phase 4 approval.
