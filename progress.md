@@ -2,9 +2,9 @@
 
 ## Current Status
 
-- Current phase: Phase 0 — Project Infrastructure (complete; awaiting approval for Phase 1)
+- Current phase: Phase 1 — Dictionary Pipeline (implementation verified locally; awaiting remote build and deployment)
 - Last updated: 2026-12-23
-- Deployment status: live and verified; CI and Pages deployment passed.
+- Deployment status: Phase 0 site live and verified. Phase 1 dictionary deployment pending verification.
 
 ## Phase Checklist
 
@@ -28,14 +28,16 @@
 - Direct repository write access is available through the GitHub connector. CLI authentication is not needed.
 - No infrastructure or deployment blockers remain.
 - Obtain owner approval of the proposed MIT code license before finalizing LICENSE.
-- Await explicit owner approval before starting Phase 1.
+- Phase 1 approved by owner. Await successful CI and public dictionary artifact validation before declaring complete.
+- Upstream constituent data redistribution clearance is not fully established; publication relies on the source dataset’s GPL declaration. See DATA_LICENSES.md for attribution and outstanding issues.
 
 ## Architecture Decisions
 
 - Vanilla TypeScript 5.9.3, Vite 7.3.8, CSS, Node 24.
 - Node built-in test runner avoids an additional runtime/test framework dependency.
 - System Persian-capable sans-serif font stack; a bundled Persian font can be selected later after license verification.
-- No dictionary, runtime APIs, service worker, or rhyme selector in this phase.
+- Phase 1: Python 3.12 standard library only; pinned CSV checksum, JSONL canonical representation, compact JSON/Gzip runtime artifact, and reverse-phoneme order.
+- Runtime files generated at deploy time; no large source/intermediate files in Git. No runtime external API, engine, service worker or rhyme selector yet.
 
 ## UI Decisions
 
@@ -55,9 +57,17 @@ Local environment: Node v24.24.0, npm 11.21.3.
 - GitHub Pages workflow initially failed while Pages was disabled. After the owner enabled it, both build and deploy succeeded in rerun [51167001662](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51167001662). GitHub CI also passed on the same commit ([51167001930](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51167001930)).
 - Verified live site via HTTP: HTML 200, Persian title and motto, RTL metadata, 711-byte JavaScript and 829-byte CSS both served with correct content types and HTTP 200. No browser visual review was performed (owner requested direct tools rather than browser control).
 
+- Phase 1 Python unit tests: 8 passed (normalization, alignment, metadata, deterministic fixture and schema validation); existing TypeScript build and 3 smoke tests passed. Two complete real-data builds produced byte-identical canonical JSONL, runtime JSON, Gzip, manifest and report.
+
 ## Data Sources and Versions
 
-None incorporated in Phase 0. KaamelDict is the intended first source for Phase 1.
+- KaamelDict: revision `1c5a439e831ecbec7e0ea7c79d1c9e22ed67d824`, CSV SHA-256 `d5f6982ba93d94d8de19bceac2d0c843857a0b2ea751e9e1c3876fc0514d22c9`.
+- Dictionary version 0.1.0; schema version 1.
+- 116,629 CSV rows; 120,110 source pronunciations; 119,251 distinct normalized records; 116,469 distinct words.
+- 858 duplicate normalized entries merged; one malformed pronunciation and 20 empty pronunciation lists excluded. 169 metadata-length mismatches across 85 rows.
+- Source lists three pronunciations for گل (gel, gol, gal); the latter is not verified. Source metadata cannot be reliably assigned where array lengths differ.
+- Source license is GPL without version, GPL v3 selected for the transformed data; separate upstream rights uncertainties documented.
+- See [DATA_LICENSES.md](DATA_LICENSES.md) and [docs/dictionary.md](docs/dictionary.md).
 
 ## Performance Measurements
 
@@ -65,30 +75,37 @@ Local production Vite build: 114 ms (one run, not a browser benchmark).
 - HTML: 0.90 kB raw / 0.51 kB gzip.
 - CSS: 0.83 kB raw / 0.50 kB gzip.
 - JS: 0.71 kB raw / 0.40 kB gzip.
-- Dictionary and runtime performance: not measured; no data included.
+- Phase 1 source: 9,519,631 bytes; canonical: 39,435,837 bytes; runtime JSON: 6,621,885 bytes; runtime Gzip: 1,296,762 bytes. Word-sorted Gzip: 1,219,055 bytes.
+- Rule-derived unique alignments: 70,739 records (59.3%); unknown: 48,512.
+- Full generator local wall time: 25.82 s on Python 3.12.16; not a browser or search benchmark.
+- Search and browser initialization performance will be measured in Phases 2 and 4.
 
 ## Known Issues and Limitations
 
-- Phase 0 is only a landing page. There is intentionally no rhyme search.
-- Full visual and interaction testing will take place during Phase 3. No dictionary or PWA functionality has been implemented.
+- UI is still only a landing page. There is intentionally no rhyme search.
+- Full visual and interaction testing will take place during Phase 3. Dictionary data is generated; no engine or PWA functionality has been implemented.
+- Dataset pronunciation quality is not manually verified. Alignment is a conservative rule-derived mapping, not a linguistic annotation; unknown mappings are omitted. Upstream licensing questions remain.
 
 ## Recent Commits
 
 - `211eaed762f46dec75a04c7ea8e2277c9098376f` — Initialize Jafang repository (remote).
 - `5ddbe43e872a300e4e8e73335fcacf2e396faf73` — Add Phase 0 project infrastructure, tests and Pages workflows.
 - `0010ace66bf727ea2635d269a7b154f86d8c4f30` — Record verified CI results and Pages configuration blocker (subsequently resolved).
+- `12778f27d01022c39e216c86dea43cb23cda45c8` — Complete Phase 0 after verified GitHub Pages deployment.
 
 ## Deployment
 
 Live URL: https://saeed-khamseh.github.io/Jafang/
-Actual status: deployed successfully and HTTP-verified.
+Actual status: Phase 0 site deployed successfully and HTTP-verified; dictionary manifest and Gzip pending deployment.
 
 ## Next Action
 
-Phase 0 is complete. Obtain explicit owner approval before starting Phase 1. Once approved, inspect KaamelDict's revision, structure, data quality, license and redistribution terms before importing it.
+Complete remote CI, deploy the generated dictionary, fetch and validate its manifest, Gzip, license and hashes, then update this record and stop for approval before Phase 2.
 
 ## Development Log
 
 2026-12-23: Repository inspected; local scaffold created and tested. Direct GitHub write access confirmed; initial README and entire scaffold published to main, remote CI successful. Page configuration was the remaining deployment blocker.
 
 2026-12-23: Owner enabled GitHub Actions for Pages. Deployment rerun succeeded and the public HTML/CSS/JS were verified over HTTP. Phase 0 complete; waiting for Phase 1 approval.
+
+2026-12-23: Owner approved Phase 1. Pinned dictionary inspected, pipeline implemented and locally generated, with source checksums, normalization, conservative alignment, canonical records, compact Gzip and validation. Public deployment configured; remote verification pending.

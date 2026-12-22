@@ -7,3 +7,9 @@ dist/
 !.env.example
 coverage/
 .DS_Store
+
+# Downloaded and generated dictionary data (not redistributed)
+data/raw/
+data/build/
+__pycache__/
+*.pyc
