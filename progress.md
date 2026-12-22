@@ -2,9 +2,9 @@
 
 ## Current Status
 
-- Current phase: Phase 4 — PWA-only, Material 3 UI and approved icon (locally complete; deployment pending)
+- Current phase: Phase 4 — PWA-only, Material 3 UI and approved icon (complete)
 - Last updated: 2026-12-23
-- Deployment status: v0.2.0 local tests pass; remote publication pending.
+- Deployment status: v0.2.0 deployed and verified; CI, browser tests and Pages successful.
 
 ## Phase Checklist
 
@@ -12,7 +12,7 @@
 - [x] Phase 1 — Dictionary Pipeline
 - [x] Phase 2 — Initial Rhyme Engine
 - [x] Phase 3 — Minimal Web Application
-- [ ] Phase 4 — PWA-only (owner revised scope; pending deployment)
+- [x] Phase 4 — PWA-only (owner revised scope; verified deployment)
 
 ## Completed Work
 
@@ -136,10 +136,12 @@ Phase 3 complete. Await explicit owner approval to start Phase 4: Web Worker, of
 
 2026-12-23: Owner approved Phase 3. Implemented the v0.1.0 browser UI, real dictionary integration, responsive phonetic selector and tests; local tests passed. Awaiting remote deployment verification.
 
-2026-12-23: Verified remote CI, all browser tests, and Pages deployment after resolving the runner/browser incompatibility. Public HTML and production assets, dictionary manifest and checksum, and font notice verified. Phase 3 complete; awaiting Phase 4 approval.
+2026-12-23: Verified remote CI, all browser tests, and Pages deployment after resolving the runner/browser incompatibility. Phase 3 complete.
 
 ## Phase 4 — PWA (revised scope)
 
 - Added installable web manifest, original Persian ج icon with 192px, 512px and maskable PNGs; dark-first Material 3-inspired CSS color roles, tonal surfaces, typography and shape; no component dependency.
 - Generated content-hashed service worker precaches all app shell assets. Independently caches the checksum-validated dictionary; failed update/network requests fall back to the last working manifest/artifact, and storage failure does not block online search.
 - Browser tests cover dark default, existing interactions, failure recovery, closing the page and reopening offline with real results. No Web Worker, performance optimization or new rhyme features (owner requested PWA only).
+
+2026-12-23: Phase 4 (revised PWA-only scope) complete. CI run 51181592884 and Pages run 51181592726 succeeded, including 15 unit/build tests and 4 browser integration tests. Verified deployed index, worker, manifest, icon assets and compressed dictionary by HTTP 200 and byte-for-byte comparison with local build. First visit needs connection; storage eviction may require redownload. No Web Worker or Lighthouse benchmarking per revised scope. Native install UI availability varies by browser.
