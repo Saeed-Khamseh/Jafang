@@ -2,15 +2,15 @@
 
 ## Current Status
 
-- Current phase: Phase 2 — Initial Rhyme Engine (implementation verified locally; awaiting remote CI)
+- Current phase: Phase 2 — Initial Rhyme Engine (complete; awaiting approval for Phase 3)
 - Last updated: 2026-12-23
-- Deployment status: Phase 1 site and dictionary live; Phase 2 engine CI/deployment pending verification.
+- Deployment status: live site and dictionary verified; Phase 2 CI, real-dictionary integration tests and deployment passed.
 
 ## Phase Checklist
 
 - [x] Phase 0 — Project Infrastructure
 - [x] Phase 1 — Dictionary Pipeline
-- [ ] Phase 2 — Initial Rhyme Engine
+- [x] Phase 2 — Initial Rhyme Engine
 - [ ] Phase 3 — Minimal Web Application
 - [ ] Phase 4 — Offline Support and Performance
 
@@ -23,13 +23,14 @@
 - Documented development commands, architecture, and licensing approach in README.md.
 - Owner enabled the GitHub Actions Pages publishing source; rerun deployment succeeded, and the public HTML, JavaScript and CSS returned HTTP 200.
 - Phase 1: implemented and verified pinned dictionary import, normalization, conservative alignment, canonical records, compact JSON/Gzip, manifest and data documentation. Published the dictionary using CI-generated assets, without committing raw/intermediate files.
+- Phase 2: implemented DOM-independent TypeScript phonetic engine, strict schema/Gzip validation, pronunciation lookup and explicit diacritic constraints, suffix search, independent length filter, grouping, exact counts and pagination. All local/remote tests passed.
 
 ## Pending Work and Blockers
 
 - Direct repository write access is available through the GitHub connector. CLI authentication is not needed.
 - No infrastructure or deployment blockers remain.
 - Obtain owner approval of the proposed MIT code license before finalizing LICENSE.
-- Phase 2 approved by owner. Await CI and real-dictionary integration test verification; then stop for approval before Phase 3.
+- Await explicit owner approval before starting Phase 3.
 - Upstream constituent data redistribution clearance is not fully established; publication relies on the source dataset’s GPL declaration. See DATA_LICENSES.md for attribution and outstanding issues.
 
 ## Architecture Decisions
@@ -62,7 +63,7 @@ Local environment: Node v24.24.0, npm 11.21.3.
 - Phase 1 Python unit tests: 8 passed (normalization, alignment, metadata, deterministic fixture and schema validation); existing TypeScript build and 3 smoke tests passed. Two complete real-data builds produced byte-identical canonical JSONL, runtime JSON, Gzip, manifest and report.
 - Phase 1 GitHub CI [51170307756](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51170307756) and Pages [51170307525](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51170307525) both succeeded. Fetched the published manifest, Gzip, license and data notice (all HTTP 200); confirmed compressed and uncompressed SHA-256, full runtime schema, count and the three sample word pronunciation groups. Live gzip SHA-256: `9ddcd8264bda717ed5d12e0cabe429380ddfb9507c33d2e70bcc1cbd39c50356`.
 
-- Phase 2: 14 Node tests passed (11 new engine tests plus 3 landing tests); 3 real-dictionary integration tests passed, including 60 deterministic full-scan comparisons; 8 Python pipeline tests remain.
+- Phase 2: 14 Node tests passed (11 new engine tests plus 3 landing tests); 3 real-dictionary integration tests passed, including 60 deterministic full-scan comparisons; 8 Python pipeline tests passed. GitHub CI [51173142409](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51173142409) and Pages [51173142329](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51173142329) succeeded, including real-dictionary tests against the newly generated artifact. Live landing page and dictionary manifest returned HTTP 200.
 
 ## Data Sources and Versions
 
@@ -87,7 +88,7 @@ Local production Vite build: 114 ms (one run, not a browser benchmark).
 
 ## Known Issues and Limitations
 
-- UI is still only a landing page. There is intentionally no rhyme search.
+- UI is still only a landing page. There is intentionally no public search interface yet.
 - Full visual and interaction testing will take place during Phase 3. Dictionary and independent phonetic engine are implemented; no search UI or PWA functionality yet.
 - Dataset pronunciation quality is not manually verified. Alignment is a conservative rule-derived mapping, not a linguistic annotation; unknown mappings are omitted. Upstream licensing questions remain.
 
@@ -99,6 +100,7 @@ Local production Vite build: 114 ms (one run, not a browser benchmark).
 - `12778f27d01022c39e216c86dea43cb23cda45c8` — Complete Phase 0 after verified GitHub Pages deployment.
 - `faa99df4911659cfbb748fbc21a6b7e991acd996` — Implement reproducible Persian dictionary pipeline and publish versioned artifacts.
 - `f594f14def0f2d4a0e16a1021816949b41535441` — Complete Phase 1 after verifying published dictionary and checksums.
+- `67171fdcb16c075714eed28f600d37094b1ec4ed` — Implement independent Persian phonetic rhyme engine and integration tests.
 
 ## Deployment
 
@@ -109,7 +111,7 @@ Actual status: site and dictionary deployed and verified.
 
 ## Next Action
 
-Verify Phase 2 remote CI, real dictionary integration tests and deployment, then mark the phase complete and await owner approval before Phase 3.
+Phase 2 complete. Await explicit owner approval before Phase 3: build the reactive RTL phonetic box selector and results interface using the engine API. Preserve the supported/uncertain pronunciation distinctions.
 
 ## Development Log
 
@@ -121,4 +123,4 @@ Verify Phase 2 remote CI, real dictionary integration tests and deployment, then
 
 2026-12-23: Remote CI and Pages deployment passed, live artifact downloaded and validated with SHA-256 and schema checks. Phase 1 complete; awaiting Phase 2 approval.
 
-2026-12-23: Owner approved Phase 2. Framework-independent engine implemented, tested against pinned real data, optimized for memory, and benchmarked. Remote verification pending.
+2026-12-23: Owner approved Phase 2. Framework-independent engine implemented, tested against pinned real data, optimized for memory, and benchmarked. Remote CI, real-dictionary tests and deployment all successful. Phase 2 complete; awaiting Phase 3 approval.
