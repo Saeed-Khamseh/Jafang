@@ -2,14 +2,14 @@
 
 ## Current Status
 
-- Current phase: Phase 1 — Dictionary Pipeline (implementation verified locally; awaiting remote build and deployment)
+- Current phase: Phase 1 — Dictionary Pipeline (complete; awaiting approval for Phase 2)
 - Last updated: 2026-12-23
-- Deployment status: Phase 0 site live and verified. Phase 1 dictionary deployment pending verification.
+- Deployment status: site and versioned dictionary live and verified; CI and deployment passed.
 
 ## Phase Checklist
 
 - [x] Phase 0 — Project Infrastructure
-- [ ] Phase 1 — Dictionary Pipeline
+- [x] Phase 1 — Dictionary Pipeline
 - [ ] Phase 2 — Initial Rhyme Engine
 - [ ] Phase 3 — Minimal Web Application
 - [ ] Phase 4 — Offline Support and Performance
@@ -22,13 +22,14 @@
 - Published CI and Pages deployment workflows and the complete scaffold on main; fetched and verified all 14 files match the tested working copy.
 - Documented development commands, architecture, and licensing approach in README.md.
 - Owner enabled the GitHub Actions Pages publishing source; rerun deployment succeeded, and the public HTML, JavaScript and CSS returned HTTP 200.
+- Phase 1: implemented and verified pinned dictionary import, normalization, conservative alignment, canonical records, compact JSON/Gzip, manifest and data documentation. Published the dictionary using CI-generated assets, without committing raw/intermediate files.
 
 ## Pending Work and Blockers
 
 - Direct repository write access is available through the GitHub connector. CLI authentication is not needed.
 - No infrastructure or deployment blockers remain.
 - Obtain owner approval of the proposed MIT code license before finalizing LICENSE.
-- Phase 1 approved by owner. Await successful CI and public dictionary artifact validation before declaring complete.
+- Await explicit owner approval before starting Phase 2.
 - Upstream constituent data redistribution clearance is not fully established; publication relies on the source dataset’s GPL declaration. See DATA_LICENSES.md for attribution and outstanding issues.
 
 ## Architecture Decisions
@@ -58,6 +59,7 @@ Local environment: Node v24.24.0, npm 11.21.3.
 - Verified live site via HTTP: HTML 200, Persian title and motto, RTL metadata, 711-byte JavaScript and 829-byte CSS both served with correct content types and HTTP 200. No browser visual review was performed (owner requested direct tools rather than browser control).
 
 - Phase 1 Python unit tests: 8 passed (normalization, alignment, metadata, deterministic fixture and schema validation); existing TypeScript build and 3 smoke tests passed. Two complete real-data builds produced byte-identical canonical JSONL, runtime JSON, Gzip, manifest and report.
+- Phase 1 GitHub CI [51170307756](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51170307756) and Pages [51170307525](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51170307525) both succeeded. Fetched the published manifest, Gzip, license and data notice (all HTTP 200); confirmed compressed and uncompressed SHA-256, full runtime schema, count and the three sample word pronunciation groups. Live gzip SHA-256: `9ddcd8264bda717ed5d12e0cabe429380ddfb9507c33d2e70bcc1cbd39c50356`.
 
 ## Data Sources and Versions
 
@@ -92,15 +94,18 @@ Local production Vite build: 114 ms (one run, not a browser benchmark).
 - `5ddbe43e872a300e4e8e73335fcacf2e396faf73` — Add Phase 0 project infrastructure, tests and Pages workflows.
 - `0010ace66bf727ea2635d269a7b154f86d8c4f30` — Record verified CI results and Pages configuration blocker (subsequently resolved).
 - `12778f27d01022c39e216c86dea43cb23cda45c8` — Complete Phase 0 after verified GitHub Pages deployment.
+- `faa99df4911659cfbb748fbc21a6b7e991acd996` — Implement reproducible Persian dictionary pipeline and publish versioned artifacts.
 
 ## Deployment
 
 Live URL: https://saeed-khamseh.github.io/Jafang/
-Actual status: Phase 0 site deployed successfully and HTTP-verified; dictionary manifest and Gzip pending deployment.
+Actual status: site and dictionary deployed and verified.
+- Manifest: https://saeed-khamseh.github.io/Jafang/dictionary/manifest.json
+- Gzip: https://saeed-khamseh.github.io/Jafang/dictionary/dictionary.v0.1.0.json.gz
 
 ## Next Action
 
-Complete remote CI, deploy the generated dictionary, fetch and validate its manifest, Gzip, license and hashes, then update this record and stop for approval before Phase 2.
+Phase 1 technical deliverables complete. Wait for explicit approval before implementing the Phase 2 framework-independent lookup and phonetic suffix engine. Document data limitations and preserve pronunciation distinctions.
 
 ## Development Log
 
@@ -108,4 +113,6 @@ Complete remote CI, deploy the generated dictionary, fetch and validate its mani
 
 2026-12-23: Owner enabled GitHub Actions for Pages. Deployment rerun succeeded and the public HTML/CSS/JS were verified over HTTP. Phase 0 complete; waiting for Phase 1 approval.
 
-2026-12-23: Owner approved Phase 1. Pinned dictionary inspected, pipeline implemented and locally generated, with source checksums, normalization, conservative alignment, canonical records, compact Gzip and validation. Public deployment configured; remote verification pending.
+2026-12-23: Owner approved Phase 1. Pinned dictionary inspected, pipeline implemented and locally generated, with source checksums, normalization, conservative alignment, canonical records, compact Gzip and validation. Public deployment configured.
+
+2026-12-23: Remote CI and Pages deployment passed, live artifact downloaded and validated with SHA-256 and schema checks. Phase 1 complete; awaiting Phase 2 approval.
