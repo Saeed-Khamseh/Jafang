@@ -1,0 +1,59 @@
+:root {
+  color-scheme: light dark;
+  font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+  color: #172521;
+  background: #f7faf9;
+  --accent: #0b7966;
+  --muted: #50635c;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.landing {
+  width: min(100%, 42rem);
+  min-height: 100vh;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: 2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(4rem, 12vw, 8rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.accent { color: var(--accent); }
+
+.motto {
+  margin: 0;
+  font-size: clamp(1.05rem, 3.2vw, 1.5rem);
+  line-height: 2;
+}
+
+.status {
+  margin: 2rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color: #edf5f1;
+    background: #111b18;
+    --accent: #67d8b8;
+    --muted: #a5b9b0;
+  }
+}
