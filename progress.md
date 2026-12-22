@@ -2,9 +2,9 @@
 
 ## Current Status
 
-- Current phase: Phase 3 — Minimal Web Application (complete; awaiting approval for Phase 4)
+- Current phase: Phase 4 — PWA-only, Material 3 UI and approved icon (locally complete; deployment pending)
 - Last updated: 2026-12-23
-- Deployment status: v0.1.0 published, remote CI and browser integration tests passed; public HTML, assets, dictionary and font license verified by HTTP.
+- Deployment status: v0.2.0 local tests pass; remote publication pending.
 
 ## Phase Checklist
 
@@ -12,7 +12,7 @@
 - [x] Phase 1 — Dictionary Pipeline
 - [x] Phase 2 — Initial Rhyme Engine
 - [x] Phase 3 — Minimal Web Application
-- [ ] Phase 4 — Offline Support and Performance
+- [ ] Phase 4 — PWA-only (owner revised scope; pending deployment)
 
 ## Completed Work
 
@@ -32,7 +32,7 @@
 - Direct repository write access is available through the GitHub connector. CLI authentication is not needed.
 - No infrastructure or deployment blockers remain.
 - Obtain owner approval of the proposed MIT code license before finalizing LICENSE.
-- Await owner approval before beginning Phase 4.
+- Owner narrowed Phase 4 to PWA, dark default, Material 3 UI and approved icon 1. Web Worker and performance benchmarking explicitly deferred.
 - Upstream constituent data redistribution clearance is not fully established; publication relies on the source dataset’s GPL declaration. See DATA_LICENSES.md for attribution and outstanding issues.
 
 ## Architecture Decisions
@@ -137,3 +137,9 @@ Phase 3 complete. Await explicit owner approval to start Phase 4: Web Worker, of
 2026-12-23: Owner approved Phase 3. Implemented the v0.1.0 browser UI, real dictionary integration, responsive phonetic selector and tests; local tests passed. Awaiting remote deployment verification.
 
 2026-12-23: Verified remote CI, all browser tests, and Pages deployment after resolving the runner/browser incompatibility. Public HTML and production assets, dictionary manifest and checksum, and font notice verified. Phase 3 complete; awaiting Phase 4 approval.
+
+## Phase 4 — PWA (revised scope)
+
+- Added installable web manifest, original Persian ج icon with 192px, 512px and maskable PNGs; dark-first Material 3-inspired CSS color roles, tonal surfaces, typography and shape; no component dependency.
+- Generated content-hashed service worker precaches all app shell assets. Independently caches the checksum-validated dictionary; failed update/network requests fall back to the last working manifest/artifact, and storage failure does not block online search.
+- Browser tests cover dark default, existing interactions, failure recovery, closing the page and reopening offline with real results. No Web Worker, performance optimization or new rhyme features (owner requested PWA only).

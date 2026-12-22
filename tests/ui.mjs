@@ -13,7 +13,7 @@ before(async () => {
       if (!path.startsWith('/Jafang/')) throw new Error('invalid path');
       const file = resolve('dist',path.slice(8) || 'index.html');
       if (!file.startsWith(resolve('dist') + '/')) throw new Error('invalid path');
-      const mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2'};
+      const mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
       res.setHeader('content-type',mime[extname(file)] ?? 'application/octet-stream');
       res.end(await readFile(file));
     } catch { res.statusCode = 404; res.end('not found'); }
@@ -31,6 +31,7 @@ test('real dictionary: desktop input, exact suffix, drag, keyboard, filters, cop
   const page = await context.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
   try {
     await ready(page);
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await page.locator('#word').fill('مُرد');
     assert.equal(await page.locator('#pronunciation').textContent(),'mord');
     assert.match(await page.locator('#count').textContent(),/۸۹/);
@@ -93,4 +94,26 @@ test('dictionary fetch failure is recoverable',async () => {
     await page.locator('#results').waitFor({timeout:30000});
     assert.equal(await page.locator('#pronunciation').textContent(),'mord');
   } finally { await page.close(); }
+});
+
+test('PWA: validated dictionary and complete shell survive closing page and going offline',async () => {
+  const context = await browser.newContext({colorScheme:'light'});
+  let page = await context.newPage();
+  try {
+    await ready(page);
+    await page.locator('#offline-status').filter({hasText:'آمادهٔ استفادهٔ آفلاین'}).waitFor({timeout:30000});
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    await page.close();
+    await context.setOffline(true);
+    page = await context.newPage();
+    await ready(page);
+    await page.locator('#word').fill('مُرد');
+    assert.equal(await page.locator('#pronunciation').textContent(),'mord');
+    assert.match(await page.locator('#count').textContent(),/۸۹/);
+    await page.getByRole('slider').press('ArrowLeft');
+    assert.match(await page.locator('#count').textContent(),/۳۸۹/);
+    await page.locator('#length').selectOption('3');
+    assert.ok(await page.locator('.result-card').count()<60);
+    assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller!==null),true);
+  } finally { await context.close(); }
 });

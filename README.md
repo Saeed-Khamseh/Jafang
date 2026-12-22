@@ -4,7 +4,7 @@
 
 An open-source-in-intent, lightweight, offline-first Persian phonetic rhyme finder under development.
 
-**Status:** v0.1.0 — minimal Persian phonetic rhyme finder (Phase 3). The search interface uses the real dictionary; offline installation belongs to Phase 4.
+**Status:** v0.2.0 — installable offline Persian phonetic rhyme finder (Phase 4, PWA-only scope). Material 3-inspired UI defaults to dark and retains the user-selected light theme.
 
 ## Development
 
@@ -46,10 +46,14 @@ In repository **Settings → Pages**, select **GitHub Actions** as the publishin
 - Phase 1: a reproducible Python dictionary pipeline, starting from KaamelDict after license and provenance verification.
 - Phase 2: framework-independent TypeScript phonetic suffix matching.
 - Phase 3: Persian RTL interface, phonetic selector, and search results.
-- Phase 4: Web Worker, Cache Storage, service worker, and offline PWA.
+- Phase 4 (owner-revised scope): installable offline PWA, Cache Storage, service worker, approved icon and Material 3 design. Web Worker and performance optimization deferred.
 
 Phases 1–4 require the owner's approval at each phase boundary. See [progress.md](progress.md).
 
 ## Licensing
 
 MIT is proposed for original source code; the owner must approve the license before it is finalized. KaamelDict is published under GPL according to its dataset card. Its transformed output is distributed under GPL v3, with separate credit, source, and unresolved upstream licensing considerations documented in [DATA_LICENSES.md](DATA_LICENSES.md).
+
+## PWA
+
+Production builds generate a content-hashed service worker from the built shell and bundled assets. A valid dictionary is persisted independently in Cache Storage only after engine checksum and schema validation; subsequent visits reuse it, and failed downloads fall back to the last validated dictionary. No IndexedDB or Web Worker is introduced. After the ready status appears, search works offline without installation. Browser installation is offered where supported; iOS users can use Safari’s Add to Home Screen. Clearing site data or browser eviction removes offline availability.

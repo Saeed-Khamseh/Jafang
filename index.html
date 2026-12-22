@@ -1,22 +1,27 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="جفنگ، قافیه‌یاب آوایی فارسی؛ با انتخاب تلفظ و بخش مشترک آوایی." />
-  <meta name="color-scheme" content="light dark" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#101713" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/jafang.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <title>جفنگ | قافیه‌یاب فارسی</title>
 </head>
 <body>
-  <header class="topbar"><button id="theme" class="icon-button" aria-label="تغییر پوسته" title="تغییر پوسته">☾</button><a href="https://github.com/Saeed-Khamseh/Jafang" class="source">گیت‌هاب ↗</a></header>
+  <header class="topbar"><button id="theme" class="icon-button" aria-label="تغییر پوسته" title="تغییر پوسته">☾</button><div class="top-actions"><button id="install" class="subtle" hidden>نصب جفنگ ↓</button><a href="https://github.com/Saeed-Khamseh/Jafang" class="source">گیت‌هاب ↗</a></div></header>
   <main>
     <header class="brand">
-      <h1>جفنگ<span class="accent" aria-hidden="true">.</span></h1>
+      <img class="brand-icon" src="./icons/jafang.svg" alt="" width="58" height="58" /><h1>جفنگ<span class="accent" aria-hidden="true">.</span></h1>
       <p class="motto">«چون قافیه تنگ آید، شاعر به جفنگ آید.»</p>
     </header>
     <section class="search-panel" aria-label="واژه و تلفظ">
       <label for="word">واژه</label>
       <div class="input-wrap"><input id="word" type="text" placeholder="مثلاً مُرد" autocomplete="off" spellcheck="false" maxlength="160" /><button id="clear" class="icon-button" aria-label="پاک کردن واژه" hidden>×</button></div>
+      <p id="offline-status" class="offline-indicator" role="status"></p>
       <p id="status" class="status" role="status">در حال بارگیری واژه‌نامه…</p>
       <button id="retry" hidden>تلاش دوباره</button>
       <div id="selector" hidden>
@@ -36,7 +41,7 @@
       <nav id="pagination" class="pagination" aria-label="صفحات نتایج" hidden><button id="previous">قبلی</button><span id="page"></span><button id="next">بعدی</button></nav>
       <p class="hint caveat">نتایج بر اساس شباهت آوایی‌اند، نه قواعد کامل قافیهٔ شعر.</p>
     </section>
-    <footer><span>نسخهٔ ۰٫۱٫۰</span><a href="dictionary/DATA_LICENSES.md">منبع واژه‌نامه</a><a href="licenses/Vazirmatn-OFL.txt">مجوز فونت</a></footer>
+    <footer><span>نسخهٔ ۰٫۲٫۰</span><a href="dictionary/DATA_LICENSES.md">منبع واژه‌نامه</a><a href="licenses/Vazirmatn-OFL.txt">مجوز فونت</a></footer>
   </main>
   <div id="menu" class="pronunciation-menu" role="dialog" aria-label="انتخاب تلفظ" hidden></div>
   <div id="toast" class="toast" role="status" hidden></div>

@@ -1,6 +1,7 @@
 import '@fontsource-variable/vazirmatn';
 import './styles.css';
-import { RhymeEngine, parseManifest, type LookupResult, type Pronunciation, type RhymeResult } from './engine/index.ts';
+import { loadDictionary, setupPwa } from './pwa.ts';
+import { type RhymeEngine, type LookupResult, type Pronunciation, type RhymeResult } from './engine/index.ts';
 import { VOWELS, LETTERS } from './engine/normalization.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -23,10 +24,8 @@ function theme() {
 }
 let preference: string | null = null;
 try { preference = localStorage.getItem('jafang-theme'); } catch { /* optional preference */ }
-const system = matchMedia('(prefers-color-scheme: dark)');
-function setTheme(value: string) { document.documentElement.dataset.theme = value; theme(); }
-setTheme(preference === 'dark' || preference === 'light' ? preference : system.matches ? 'dark' : 'light');
-system.addEventListener('change', () => { if (!preference) setTheme(system.matches ? 'dark' : 'light'); });
+function setTheme(value: string) { document.documentElement.dataset.theme = value; document.querySelector('meta[name=theme-color]')?.setAttribute('content',value==='dark'?'#101713':'#f5faf6'); theme(); }
+setTheme(preference === 'light' ? 'light' : 'dark');
 $('theme').addEventListener('click', () => {
   preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   setTheme(preference);
@@ -273,14 +272,11 @@ word.addEventListener('compositionstart', () => { composing = true; });
 word.addEventListener('compositionend', () => { composing = false; inputChanged(); });
 $('clear').addEventListener('click', () => { word.value = ''; inputChanged(); word.focus(); });
 
+const offlineReady = setupPwa($('offline-status'), $<HTMLButtonElement>('install'));
 async function load() {
   $('retry').hidden = true; status.hidden = false; status.textContent = 'در حال بارگیری واژه‌نامه…';
   try {
-    const base = import.meta.env.BASE_URL + 'dictionary/';
-    const manifestResponse = await fetch(base + 'manifest.json'); if (!manifestResponse.ok) throw new Error('Manifest unavailable');
-    const manifest = parseManifest(await manifestResponse.json());
-    const response = await fetch(base + manifest.file); if (!response.ok) throw new Error('Dictionary unavailable');
-    engine = await RhymeEngine.fromGzip(new Uint8Array(await response.arrayBuffer()),manifest);
+    const loaded = await loadDictionary(); engine = loaded.engine; offlineReady(loaded.persisted);
     for (let i = 1; i <= engine.maxWrittenLength; i++) { const option = document.createElement('option'); option.value = String(i); option.textContent = fa(i); length.append(option); }
     inputChanged();
   } catch (error) { console.error(error); status.textContent = 'واژه‌نامه بارگیری نشد. اتصال را بررسی کنید و دوباره تلاش کنید.'; $('retry').hidden = false; }

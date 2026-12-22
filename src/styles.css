@@ -94,3 +94,73 @@ button { touch-action: manipulation; }
   .selector-heading { margin-top: 15px; }
   .filters { margin-top: 12px; }
 }
+
+/* Material 3 color roles, tonal elevation, shapes, state layers and touch targets. */
+:root {
+  color-scheme: dark; color: #e0e9e3; background: #101713;
+  --surface: #1c2721; --surface-high: #27332d; --surface-low: #151f19;
+  --accent: #75d9b8; --on-accent: #00392c; --accent-soft: #214f40;
+  --on-accent-soft: #b4f1dc; --muted: #becac3; --line: #819087; --outline-variant: #3e4d44;
+  --shadow: none; --state: #ffffff10;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark; color: #e0e9e3; background: #101713;
+  --surface: #1c2721; --surface-high: #27332d; --surface-low: #151f19;
+  --accent: #75d9b8; --on-accent: #00392c; --accent-soft: #214f40;
+  --on-accent-soft: #b4f1dc; --muted: #becac3; --line: #819087; --outline-variant: #3e4d44;
+  --shadow: none; --state: #ffffff10;
+}
+:root[data-theme="light"] {
+  color-scheme: light; color: #17231d; background: #f5faf6;
+  --surface: #e9f2ec; --surface-high: #dfece4; --surface-low: #f0f7f2;
+  --accent: #006b55; --on-accent: #ffffff; --accent-soft: #b3efd9;
+  --on-accent-soft: #002117; --muted: #41544a; --line: #74867b; --outline-variant: #c1d1c6;
+  --shadow: none; --state: #006b5510;
+}
+.topbar { padding-block: 12px; }
+.top-actions { display: flex; gap: 12px; align-items: center; }
+button { min-height: 40px; border-radius: 100px; border-color: var(--line); background: transparent; padding: 8px 18px; font-size: 13px; font-weight: 500; transition: background-color .15s, border-color .15s; }
+button:hover:not(:disabled) { background: var(--state); }
+button:active:not(:disabled) { background: var(--accent-soft); }
+.icon-button { border: 0; min-height: 48px; width: 48px; height: 48px; border-radius: 100%; }
+.brand { margin: 12px 0 28px; }
+.brand-icon { display: block; margin: 0 auto 5px; border-radius: 16px; }
+h1 { font-size: clamp(52px,8vw,76px); }
+.motto { font-size: clamp(14px,2.4vw,18px); }
+.search-panel, .results { border: 0; border-radius: 28px; background: var(--surface); padding: 24px; }
+.search-panel > label { font-size: 14px; }
+.input-wrap { border: 1px solid var(--line); border-radius: 6px; min-height: 64px; background: var(--surface-low); }
+.input-wrap:focus-within { border: 2px solid var(--accent); padding-inline: 13px; box-shadow: none; }
+#word { font-size: 28px; }
+.subtle { border: 0; font-weight: 600; }
+#install, #copy-all, #retry { border: 0; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+#install:hover:not(:disabled), #copy-all:hover:not(:disabled), #retry:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+.phoneme { background: var(--surface-low); border-color: var(--outline-variant); border-radius: 12px; }
+.phoneme.chosen { color: var(--on-accent-soft); background: var(--accent-soft); border-color: var(--accent); }
+.phoneme-main { border-radius: 12px; font-size: 25px; padding: 0 4px; min-height: 0; }
+.vowel-menu { min-height: 0; border-radius: 0 0 12px 12px; padding: 0; }
+.boundary::after { color: var(--on-accent); }
+.results-head h2 { font-size: 22px; font-weight: 600; }
+.filters { border-color: var(--outline-variant); }
+select { min-height: 40px; border-radius: 8px; padding: 6px 12px; background: var(--surface-low); }
+.toggle { min-height: 40px; }
+.result-card { border: 0; border-radius: 12px; background: var(--surface-high); }
+.result-word { border-radius: 12px; padding: 9px 12px; font-size: 17px; min-height: 48px; }
+.result-word + .result-word { border-color: var(--outline-variant); }
+.pronunciation-menu { border: 0; border-radius: 16px; background: var(--surface-high); box-shadow: 0 4px 12px #0005; }
+.pronunciation-option { border-radius: 10px; }
+.toast { color: var(--on-accent); border-radius: 12px; }
+.offline-ready { color: var(--accent); }
+.offline-ready::before { content: '✓ '; }
+@media (max-width: 480px) {
+  .brand { margin: 4px 0 20px; }
+  .brand-icon { width:48px; height:48px; }
+  h1 { font-size: 54px; }
+  .search-panel, .results { padding: 16px; border-radius: 24px; }
+  #word { font-size: 26px; }
+  .top-actions { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
+
+.offline-indicator { color:var(--accent); margin:8px 0 0; font-size:12px; }
+.offline-indicator:empty { display:none; }
