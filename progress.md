@@ -65,7 +65,7 @@ Local environment: Node v24.24.0, npm 11.21.3.
 
 - Phase 2: 14 Node tests passed (11 new engine tests plus 3 landing tests); 3 real-dictionary integration tests passed, including 60 deterministic full-scan comparisons; 8 Python pipeline tests passed. GitHub CI [51173142409](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51173142409) and Pages [51173142329](https://github.com/Saeed-Khamseh/Jafang/actions/runs/51173142329) succeeded, including real-dictionary tests against the newly generated artifact. Live landing page and dictionary manifest returned HTTP 200.
 
-- Phase 3 local: 14 Node tests, 8 Python tests, 3 real-dictionary integration tests, and 3 Chromium browser tests passed (desktop mouse/keyboard, emulated touch/mobile, fetch failure and recovery). Visually inspected the responsive mobile page. Browser dependency is installed in the Pages workflow; production runtime does not include it.
+- Phase 3 local: 14 Node tests, 8 Python tests, 3 real-dictionary integration tests, and 3 Chromium browser tests passed (desktop mouse/keyboard, emulated touch/mobile, fetch failure and recovery). Visually inspected the responsive mobile page. Browser dependency is installed in the Pages workflow; production runtime does not include it. Initial remote CI succeeded; Pages browser installation failed because Playwright 1.58.2 does not support Ubuntu 26.04. Changed Pages to use the same pinned npm-distributed Chromium 143.0.4 that passed local tests.
 
 ## Data Sources and Versions
 
