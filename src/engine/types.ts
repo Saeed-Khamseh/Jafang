@@ -1,3 +1,5 @@
+import type { MeterFilter } from "./meter.ts";
+
 /** Schema v1: optional alignment/display fields are present together. */
 export type DictionaryRow =
   | readonly [word: string, phonemes: string]
@@ -31,6 +33,7 @@ export interface SearchOptions {
   readonly pronunciationId: number;
   readonly suffixLength: number;
   readonly maxWordLength?: number;
+  readonly meter?: MeterFilter;
   readonly offset?: number;
   readonly limit?: number;
 }
@@ -46,6 +49,8 @@ export interface SearchResult {
   /** Number of distinct written forms after applying filters and exclusions. */
   readonly total: number;
   readonly totalPronunciations: number;
+  readonly meterUnavailable: boolean;
+  readonly uncertainPronunciations: number;
   readonly offset: number;
   readonly results: readonly RhymeResult[];
 }

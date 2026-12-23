@@ -64,3 +64,13 @@ test("real binary search agrees with full scan across deterministic queries",()=
     assert.equal(actual.totalPronunciations,[...expected.values()].reduce((acc,ids)=>acc+ids.length,0));
   }
 });
+
+test('real lexicon: same syllable count differs from same weight',()=>{
+  const p=select('کمال'),opts={pronunciationId:p.id,suffixLength:2,limit:10000};
+  const count=engine.search({...opts,meter:'count'}),weight=engine.search({...opts,meter:'weight'});
+  assert.ok(count.results.some(r=>r.word==='یخچال'));
+  assert.ok(!weight.results.some(r=>r.word==='یخچال'));
+  assert.ok(weight.results.some(r=>r.word==='جمال'));
+  assert.ok(count.total>weight.total);
+  assert.ok(engine.search({...opts,meter:'weight',maxWordLength:4}).results.every(r=>writtenLetterCount(r.word)<=4));
+});

@@ -24,6 +24,7 @@ if (lookup.status === "resolved") {
     pronunciationId: selected.id,
     suffixLength: 3,  // ord
     maxWordLength: 4, // omit for unlimited
+    meter: "weight", // optional: "all", "count", "weight"
     offset: 0,
     limit: 50,
   });
@@ -171,3 +172,7 @@ are future features, not claims this engine makes.
 - Sorting is deterministic, not a frequency, grammatical, or literary rank.
 - Rhyme rules for radif, rawi, morphology, syllabic meter and context are
   out of scope. See the roadmap.
+
+## Syllable filters (v0.3.0)
+
+The meter module conservatively splits the recorded phonemes into syllables using single-consonant onsets and up to two coda consonants. It encodes short (L), long (H) and overlong (S) syllables, including the long-vowel-before-coda-n rule. It rejects ambiguous adjacent vowels, impossible clusters and explicit multiword expressions. The isolated word signature does not model verse-final variation, word-boundary resyllabification or other metrical licenses. Patterns are computed lazily and memoized by pronunciation ID. With a meter constraint, ambiguous candidates are excluded and counted in `uncertainPronunciations`; an ambiguous selected pronunciation produces `meterUnavailable: true`. Without a meter constraint, the original results remain unchanged. The UI applies both filters together and clamps a finite maximum written length to at least one written letter beyond the chosen rhyme segment (using alignment where available).

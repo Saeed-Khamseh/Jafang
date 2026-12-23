@@ -2,12 +2,14 @@ import '@fontsource-variable/vazirmatn';
 import './styles.css';
 import { loadDictionary, setupPwa } from './pwa.ts';
 import { type RhymeEngine, type LookupResult, type Pronunciation, type RhymeResult } from './engine/index.ts';
+import { setupWordmark } from './wordmark.ts';
+import { type MeterFilter } from './engine/meter.ts';
 import { VOWELS, LETTERS } from './engine/normalization.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const word = $<HTMLInputElement>('word'), track = $('track'), selector = $('selector');
 const status = $('status'), results = $('results'), menu = $('menu'), alternatives = $<HTMLButtonElement>('alternatives');
-const length = $<HTMLSelectElement>('length'), diacritics = $<HTMLInputElement>('diacritics');
+const length = $<HTMLSelectElement>('length'), meter = $<HTMLSelectElement>('meter'), diacritics = $<HTMLInputElement>('diacritics');
 const count = $('count'), grid = $('result-grid'), pageSize = 60;
 const fa = (n: number) => n.toLocaleString('fa-IR');
 let engine: RhymeEngine | undefined, lookup: LookupResult | undefined, selected: Pronunciation | undefined;
@@ -26,6 +28,7 @@ let preference: string | null = null;
 try { preference = localStorage.getItem('jafang-theme'); } catch { /* optional preference */ }
 function setTheme(value: string) { document.documentElement.dataset.theme = value; document.querySelector('meta[name=theme-color]')?.setAttribute('content',value==='dark'?'#101713':'#f5faf6'); theme(); }
 setTheme(preference === 'light' ? 'light' : 'dark');
+setupWordmark($('wordmark'));
 $('theme').addEventListener('click', () => {
   preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   setTheme(preference);
@@ -150,12 +153,13 @@ function renderSelector() {
   const candidates = lookup?.availablePronunciations ?? [];
   alternatives.hidden = candidates.length < 2;
   alternatives.onclick = () => openMenu(alternatives, candidates);
-  selector.hidden = !selected && candidates.length < 2;
+  $('pronunciation-heading').hidden = !selected && candidates.length < 2;
+  selector.hidden = !selected;
   if (!selected) {
     $('pronunciation').textContent = '—'; $('selector-note').textContent = 'می‌توانید یکی از تلفظ‌های ثبت‌شده را انتخاب کنید.'; return;
   }
   const p = selected; $('pronunciation').textContent = p.phonemes;
-  $('selector-note').textContent = (p.alignment ? '' : 'نگاشت مطمئن حروف برای این تلفظ موجود نیست. ') + 'مرز را بکشید یا روی خانه‌ها بزنید تا بخش مشترک را انتخاب کنید.';
+  $('selector-note').textContent = (p.alignment ? '' : 'نگاشت حروف نامطمئن است. ') + 'مرز را بکشید یا روی خانه‌ها بزنید.';
   for (let i = 0; i < p.phonemes.length; i++) {
     const cell = node('div', undefined, 'phoneme');
     const button = node('button', label(p, i), 'phoneme-main');
@@ -198,7 +202,7 @@ function inputChanged() {
   page = 0; render();
 }
 function render() {
-  const messages = {empty:'واژه‌ای بنویسید تا هم‌آواهایش را پیدا کنید.', 'invalid-input':'لطفاً یک واژهٔ فارسی وارد کنید.', 'not-found':'این واژه در واژه‌نامه یافت نشد.', 'unsupported-diacritics':'این ترکیب اعراب در تلفظ‌های ثبت‌شده وجود ندارد.', 'unresolved-diacritics':'برای این اعراب، نگاشت مطمئنی در واژه‌نامه نداریم.', resolved:''};
+  const messages = {empty:'', 'invalid-input':'لطفاً یک واژهٔ فارسی وارد کنید.', 'not-found':'این واژه در واژه‌نامه یافت نشد.', 'unsupported-diacritics':'این ترکیب اعراب در تلفظ‌های ثبت‌شده وجود ندارد.', 'unresolved-diacritics':'برای این اعراب، نگاشت مطمئنی در واژه‌نامه نداریم.', resolved:''};
   status.textContent = lookup ? messages[lookup.status] : '';
   if (selected && !selected.diacritized) status.textContent = 'تلفظ ثبت شده است؛ اعراب دقیق موجود نیست.';
   status.hidden = !status.textContent; $('clear').hidden = !word.value;
@@ -238,10 +242,26 @@ async function copy(text: string) {
   }
 }
 function query(offset: number, limit: number) {
-  return engine!.search({pronunciationId:selected!.id, suffixLength, offset, limit, ...(length.value ? {maxWordLength:Number(length.value)} : {})});
+  return engine!.search({pronunciationId:selected!.id, suffixLength, offset, limit, meter:meter.value as MeterFilter, ...(length.value ? {maxWordLength:Number(length.value)} : {})});
+}
+let lastMinimum = 0;
+function updateLengthOptions() {
+  if (!selected || !engine) return;
+  const start = highlightStart(selected);
+  const written = start === undefined
+    ? [...selected.phonemes.slice(-suffixLength)].filter(ph => !Object.hasOwn(shortVowels, ph)).length
+    : selected.writtenLength - start;
+  const minimum = Math.max(1, written + 1);
+  if (minimum === lastMinimum) return;
+  lastMinimum = minimum;
+  const previous = length.value;
+  length.replaceChildren(new Option('بدون محدودیت', ''));
+  for (let i = minimum; i <= Math.max(minimum, engine.maxWrittenLength); i++) length.add(new Option(fa(i), String(i)));
+  if (previous) length.value = String(Math.max(minimum, Number(previous)));
 }
 function renderResults() {
   results.hidden = !selected || !engine; if (!selected || !engine) { total = 0; grid.replaceChildren(); return; }
+  updateLengthOptions();
   const found = query(page * pageSize, pageSize); total = found.total;
   count.replaceChildren(document.createTextNode(fa(total) + ' واژه · بخش مشترک '), node('bdi',found.suffix,'phonetic-code'));
   grid.replaceChildren();
@@ -255,7 +275,10 @@ function renderResults() {
     }
     grid.append(card);
   }
-  $('empty-results').hidden = total !== 0;
+  $('empty-results').hidden = total !== 0 || found.meterUnavailable;
+  const meterNote = $('meter-note');
+  meterNote.textContent = found.meterUnavailable ? 'وزن هجایی این تلفظ با اطمینان قابل تشخیص نیست. برای دیدن نتایج، محدودیت وزن را بردارید.' : found.uncertainPronunciations ? fa(found.uncertainPronunciations) + ' تلفظ با الگوی هجایی نامطمئن بررسی نشد.' : '';
+  meterNote.hidden = !meterNote.textContent;
   ($('copy-all') as HTMLButtonElement).disabled = !total;
   $('pagination').hidden = total <= pageSize;
   $('page').textContent = fa(page+1) + ' از ' + fa(Math.max(1,Math.ceil(total/pageSize)));
@@ -266,20 +289,20 @@ $('copy-all').addEventListener('click', () => { if (total && selected) void copy
 $('previous').addEventListener('click', () => { if (page > 0) { page--; renderResults(); } });
 $('next').addEventListener('click', () => { if ((page+1)*pageSize < total) { page++; renderResults(); } });
 length.addEventListener('change', () => { page = 0; renderResults(); });
+meter.addEventListener('change', () => { page = 0; renderResults(); });
 diacritics.addEventListener('change', renderResults);
 word.addEventListener('input', inputChanged);
 word.addEventListener('compositionstart', () => { composing = true; });
 word.addEventListener('compositionend', () => { composing = false; inputChanged(); });
 $('clear').addEventListener('click', () => { word.value = ''; inputChanged(); word.focus(); });
 
-const offlineReady = setupPwa($('offline-status'), $<HTMLButtonElement>('install'));
+setupPwa($<HTMLButtonElement>('install'));
 async function load() {
-  $('retry').hidden = true; status.hidden = false; status.textContent = 'در حال بارگیری واژه‌نامه…';
+  $('retry').hidden = true; $('download').hidden = false; status.hidden = true; status.textContent = '';
   try {
-    const loaded = await loadDictionary(); engine = loaded.engine; offlineReady(loaded.persisted);
-    for (let i = 1; i <= engine.maxWrittenLength; i++) { const option = document.createElement('option'); option.value = String(i); option.textContent = fa(i); length.append(option); }
+    const loaded = await loadDictionary(); engine = loaded.engine; $('download').hidden = true;
     inputChanged();
-  } catch (error) { console.error(error); status.textContent = 'واژه‌نامه بارگیری نشد. اتصال را بررسی کنید و دوباره تلاش کنید.'; $('retry').hidden = false; }
+  } catch (error) { console.error(error); $('download').hidden = true; status.hidden = false; status.textContent = 'واژه‌نامه بارگیری نشد. اتصال را بررسی کنید و دوباره تلاش کنید.'; $('retry').hidden = false; }
 }
 $('retry').addEventListener('click', () => void load());
 void load();

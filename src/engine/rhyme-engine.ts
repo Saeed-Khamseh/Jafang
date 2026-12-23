@@ -1,3 +1,4 @@
+import { syllablePattern } from "./meter.ts";
 import { normalizeInput } from "./normalization.ts";
 import { matchDiacritics } from "./diacritics.ts";
 import { validateRows, decodeDictionary } from "./dictionary.ts";
@@ -28,6 +29,7 @@ export class RhymeEngine {
   readonly #rows: readonly DictionaryRow[];
   readonly #wordOrder: Uint32Array;
   readonly #lengths: Uint16Array;
+  readonly #patterns = new Map<number, string | null>();
   readonly maxWrittenLength: number;
 
   private constructor(rows: readonly DictionaryRow[]) {
@@ -119,9 +121,17 @@ export class RhymeEngine {
     return low;
   }
 
+  #pattern(id: number): string | null {
+    if (!this.#patterns.has(id)) {
+      const row = this.#rows[id]!;
+      this.#patterns.set(id, syllablePattern(row[1], row[0]));
+    }
+    return this.#patterns.get(id)!;
+  }
+
   search(options: SearchOptions): SearchResult {
     const { pronunciationId, suffixLength, maxWordLength = Number.MAX_SAFE_INTEGER,
-      offset = 0, limit = 50 } = options;
+      offset = 0, limit = 50, meter = "all" } = options;
     integer(pronunciationId, "pronunciationId", 0);
     const selected = this.#rows[pronunciationId];
     if (!selected) throw new RangeError("Unknown pronunciationId");
@@ -132,16 +142,24 @@ export class RhymeEngine {
     integer(limit, "limit", 0);
 
     const suffix = selected[1].slice(-suffixLength);
+    if (!["all", "count", "weight"].includes(meter)) throw new RangeError("Invalid meter filter");
+    const pattern = meter === "all" ? null : this.#pattern(pronunciationId);
+    if (meter !== "all" && pattern === null) return { suffix, total: 0, totalPronunciations: 0, offset, results: [], meterUnavailable: true, uncertainPronunciations: 0 };
     const lo = this.#bound(suffix, false);
     const hi = this.#bound(suffix, true);
     const seen = new Set<string>();
     const page = new Map<string, Pronunciation[]>();
-    let totalPronunciations = 0;
+    let totalPronunciations = 0, uncertainPronunciations = 0;
 
     // Exact distinct-word count requires scanning only the matching range.
     // Materialize pronunciation objects only for the requested page.
     for (let id = lo; id < hi; id++) {
       if (id === pronunciationId || this.#lengths[id]! > maxWordLength) continue;
+      if (pattern !== null) {
+        const candidate = this.#pattern(id);
+        if (candidate === null) { uncertainPronunciations++; continue; }
+        if (meter === "weight" ? candidate !== pattern : candidate.length !== pattern.length) continue;
+      }
       const word = this.#rows[id]![0];
       totalPronunciations++;
       if (!seen.has(word)) {
@@ -153,6 +171,6 @@ export class RhymeEngine {
       if (group) group.push(this.pronunciation(id));
     }
     const results: RhymeResult[] = [...page].map(([word, pronunciations]) => ({ word, pronunciations }));
-    return { suffix, total: seen.size, totalPronunciations, offset, results };
+    return { suffix, total: seen.size, totalPronunciations, offset, results, meterUnavailable: false, uncertainPronunciations };
   }
 }

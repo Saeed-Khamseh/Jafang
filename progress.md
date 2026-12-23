@@ -2,9 +2,9 @@
 
 ## Current Status
 
-- Current phase: Phase 4 — PWA-only, Material 3 UI and approved icon (complete)
+- Current phase: v0.3.0 — post-Phase 4 syllable filters and compact UI
 - Last updated: 2026-12-23
-- Deployment status: v0.2.0 deployed and verified; CI, browser tests and Pages successful.
+- Deployment status: v0.3.0 implementation locally tested; remote CI and Pages verification pending.
 
 ## Phase Checklist
 
@@ -145,3 +145,7 @@ Phase 3 complete. Await explicit owner approval to start Phase 4: Web Worker, of
 - Browser tests cover dark default, existing interactions, failure recovery, closing the page and reopening offline with real results. No Web Worker, performance optimization or new rhyme features (owner requested PWA only).
 
 2026-12-23: Phase 4 (revised PWA-only scope) complete. CI run 51181592884 and Pages run 51181592726 succeeded, including 15 unit/build tests and 4 browser integration tests. Verified deployed index, worker, manifest, icon assets and compressed dictionary by HTTP 200 and byte-for-byte comparison with local build. First visit needs connection; storage eviction may require redownload. No Web Worker or Lighthouse benchmarking per revised scope. Native install UI availability varies by browser.
+
+## v0.3.0 — Syllable filters and responsive wordmark
+
+2026-12-23: Owner approved syllable filters, dynamic max-length minimum, compact selector and left-aligned top pronunciation label, icon-only GitHub link, no persistent offline status or empty-field prompt, and interactive Vazirmatn wordmark with randomized blinks. Engine uses conservative lazy L/H/S analysis without changing dictionary data. Exact verse scansion remains out of scope. Local unit/build, real-dictionary, Python and browser tests passed.

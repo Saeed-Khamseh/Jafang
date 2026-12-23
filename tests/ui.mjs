@@ -24,7 +24,9 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 async function ready(page) {
-  await page.goto(url); await page.locator('#status').filter({hasText:'واژه‌ای بنویسید'}).waitFor({timeout:30000});
+  await page.goto(url); await page.locator('#download').waitFor({state:'hidden',timeout:30000});
+  assert.equal(await page.locator('#retry').isVisible(),false);
+  assert.equal(await page.locator('#status').isVisible(),false);
 }
 test('real dictionary: desktop input, exact suffix, drag, keyboard, filters, copy and theme',async () => {
   const context = await browser.newContext({viewport:{width:1100,height:950},permissions:['clipboard-read','clipboard-write']});
@@ -101,7 +103,8 @@ test('PWA: validated dictionary and complete shell survive closing page and goin
   let page = await context.newPage();
   try {
     await ready(page);
-    await page.locator('#offline-status').filter({hasText:'آمادهٔ استفادهٔ آفلاین'}).waitFor({timeout:30000});
+    await page.evaluate(()=>navigator.serviceWorker.ready);
+    await page.waitForFunction(async()=>!!(await (await caches.open('jafang-dictionary-v1')).match(new URL('dictionary/manifest.json',location.href))));
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await page.close();
     await context.setOffline(true);
@@ -116,4 +119,35 @@ test('PWA: validated dictionary and complete shell survive closing page and goin
     assert.ok(await page.locator('.result-card').count()<60);
     assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller!==null),true);
   } finally { await context.close(); }
+});
+
+test('v0.3: dynamic length floor, independent meter filters and live wordmark', async()=>{
+  const page=await browser.newPage({viewport:{width:1100,height:950}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try {
+    await ready(page);
+    await page.locator('#wordmark[data-eye-count="3"].enhanced').waitFor({timeout:10000});
+    const logo=page.locator('#wordmark canvas');
+    const before=await logo.evaluate(c=>c.toDataURL());
+    const rect=await logo.boundingBox();await page.mouse.move(rect.x+rect.width*.8,rect.y+10);
+    await page.waitForFunction(before=>document.querySelector('#wordmark canvas').toDataURL()!==before,before);
+    await page.locator('#word').fill('کمال');
+    const slider=page.getByRole('slider');await slider.press('ArrowLeft');
+    assert.equal(await page.locator('#length option').nth(1).getAttribute('value'),'3');
+    await page.locator('#meter').selectOption('count');
+    assert.ok(await page.locator('.result-word').filter({hasText:'یخچال'}).count());
+    await page.locator('#meter').selectOption('weight');
+    assert.equal(await page.locator('.result-word').filter({hasText:'یخچال'}).count(),0);
+    assert.ok(await page.locator('.result-word').filter({hasText:'جمال'}).count());
+    await page.locator('#length').selectOption('3');
+    await slider.press('End');
+    assert.equal(await page.locator('#length').inputValue(),'5');
+    await page.locator('#word').fill('جفنگ');
+    assert.equal(await page.locator('#meter').inputValue(),'weight');
+    assert.equal(await page.locator('#length').inputValue(),'5');
+    const left=await page.locator('#pronunciation-heading').boundingBox(),right=await page.locator('.word-heading label').boundingBox();
+    assert.ok(left.x<right.x);
+    assert.equal(await page.locator('#download').isVisible(),false);
+    assert.deepEqual(errors,[]);
+  } finally {await page.close();}
 });

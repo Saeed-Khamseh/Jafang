@@ -52,14 +52,9 @@ export async function loadDictionary():Promise<Loaded> {
   }
 }
 interface InstallEvent extends Event {prompt:()=>Promise<unknown>; userChoice:Promise<{outcome:string}>}
-export function setupPwa(status:HTMLElement, install:HTMLButtonElement) {
-  let dictionaryReady=false, shellReady=false;
-  function refresh() {
-    status.textContent = dictionaryReady && shellReady ? 'آمادهٔ استفادهٔ آفلاین' : '';
-    status.classList.toggle('offline-ready',dictionaryReady && shellReady);
-  }
+export function setupPwa(install:HTMLButtonElement) {
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    void navigator.serviceWorker.register(new URL('sw.js',base)).then(()=>navigator.serviceWorker.ready).then(()=>{shellReady=true;refresh();}).catch(()=>{});
+    void navigator.serviceWorker.register(new URL('sw.js',base)).catch(()=>{});
   }
   let installEvent:InstallEvent|undefined;
   window.addEventListener('beforeinstallprompt',event=>{
@@ -71,5 +66,4 @@ export function setupPwa(status:HTMLElement, install:HTMLButtonElement) {
     try {await event.prompt();await event.userChoice;}catch{/* browser controls installation */}
   });
   window.addEventListener('appinstalled',()=>{install.hidden=true;installEvent=undefined;});
-  return (persisted:boolean)=>{dictionaryReady=persisted;refresh();};
 }

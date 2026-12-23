@@ -164,3 +164,33 @@ select { min-height: 40px; border-radius: 8px; padding: 6px 12px; background: va
 
 .offline-indicator { color:var(--accent); margin:8px 0 0; font-size:12px; }
 .offline-indicator:empty { display:none; }
+
+/* Compact v0.3 search controls and accessible live wordmark. */
+#wordmark { position: relative; }
+#wordmark canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#wordmark.enhanced > span { color: transparent; }
+.source { color: var(--muted); }
+.source:hover { background: var(--state); text-decoration: none; }
+.word-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 28px; }
+.word-heading > label { font-size: 14px; font-weight: 650; color: var(--muted); }
+.word-heading .selector-heading { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+#alternatives { min-height: 36px; min-width: 36px; padding: 0 6px; font-size: 18px; }
+#download { display: block; width: 100%; height: 4px; margin-top: 12px; accent-color: var(--accent); border: 0; }
+.track-scroll { padding: 8px 15px 13px; margin-top: 6px; }
+.phoneme { height: 56px; }
+.boundary { top: -6px; height: calc(100% + 13px); }
+.boundary::after { height: 17px; line-height: 17px; }
+#selector-note { margin: 3px 0 0; line-height: 1.55; font-size: 12px; }
+.filters { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 12px; padding: 19px 0 12px; }
+.filters .filter-field { display: block; position: relative; min-width: 0; }
+.filter-field > span { position: absolute; top: -10px; right: 9px; padding: 0 4px; background: var(--surface); font-size: 12px; pointer-events: none; }
+.filter-field select { width: 100%; min-height: 48px; font-size: 13px; padding-inline: 8px; }
+@media (max-width: 600px) {
+  .filters { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .filters .toggle { grid-column: 1/-1; min-height: 36px; }
+}
+@media (max-width: 480px) {
+  .phoneme { height: 53px; }
+  .filter-field select { padding-inline: 5px; font-size: 12px; }
+  .filter-field > span { font-size: 11px; }
+}

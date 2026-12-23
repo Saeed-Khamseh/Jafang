@@ -184,3 +184,30 @@ test("materialized alignment changes cannot mutate engine data", () => {
   first.alignment[0]=99;
   assert.equal(select("مُرد").alignment[0],0);
 });
+
+test('conservative syllable patterns distinguish short, long and overlong syllables',async()=>{
+  const {syllablePattern}=await import('../src/engine/index.ts');
+  for(const [phonemes,expected] of [
+    ['kamAl','LS'],['jamAl','LS'],['yaxCAl','HS'],['donbAl','HS'],['jafang','LS'],
+    ['?irAn','HH'],['bArAn','HH'],['mAdar','HH'],['mard','S'],['xAnad','HH'],['xAnd','S'],
+    ['a','L'],['dast','S'],['dust','S'],['aA',null],['strat',null],['x',null],['mardst',null]
+  ]) assert.equal(syllablePattern(phonemes),expected,phonemes);
+  assert.equal(syllablePattern('kamAl','دو کلمه'),null);
+});
+test('meter filters combine with suffix, length, grouping and pagination',()=>{
+  const p=select('مُرد'),base={pronunciationId:p.id,suffixLength:3,limit:100};
+  const all=engine.search(base),count=engine.search({...base,meter:'count'}),weight=engine.search({...base,meter:'weight'});
+  assert.ok(all.results.some(r=>r.word==='سپرد'));
+  assert.ok(!count.results.some(r=>r.word==='سپرد'));
+  assert.ok(weight.results.some(r=>r.word==='خورد'));
+  assert.ok(!engine.search({...base,meter:'weight',maxWordLength:3}).results.some(r=>r.word==='خورد'));
+  assert.deepEqual(engine.search({...base,meter:'weight',offset:1,limit:2}).results,weight.results.slice(1,3));
+  assert.equal(engine.search({...base,meter:'weight',limit:0}).total,weight.total);
+  const local=RhymeEngine.fromRows([['کمال','kamAl'],['جمال','jamAl'],['یخچال','yaxCAl'],['خیال','xiaAl']].sort(compareRows));
+  const q=local.lookup('کمال').pronunciations[0], opts={pronunciationId:q.id,suffixLength:2};
+  assert.ok(local.search({...opts,meter:'count'}).results.some(r=>r.word==='یخچال'));
+  const strict=local.search({...opts,meter:'weight'});
+  assert.deepEqual(strict.results.map(r=>r.word),['جمال']);
+  assert.equal(strict.uncertainPronunciations,1);
+  assert.equal(local.search({pronunciationId:local.lookup('خیال').pronunciations[0].id,suffixLength:2,meter:'weight'}).meterUnavailable,true);
+});

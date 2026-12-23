@@ -4,7 +4,7 @@
 
 An open-source-in-intent, lightweight, offline-first Persian phonetic rhyme finder under development.
 
-**Status:** v0.2.0 — installable offline Persian phonetic rhyme finder (Phase 4, PWA-only scope). Material 3-inspired UI defaults to dark and retains the user-selected light theme.
+**Status:** v0.3.0 — installable offline Persian phonetic rhyme finder with optional syllable-count and syllable-weight filters. Material 3-inspired UI defaults to dark and retains the user-selected light theme.
 
 ## Development
 
@@ -56,4 +56,8 @@ MIT is proposed for original source code; the owner must approve the license bef
 
 ## PWA
 
-Production builds generate a content-hashed service worker from the built shell and bundled assets. A valid dictionary is persisted independently in Cache Storage only after engine checksum and schema validation; subsequent visits reuse it, and failed downloads fall back to the last validated dictionary. No IndexedDB or Web Worker is introduced. After the ready status appears, search works offline without installation. Browser installation is offered where supported; iOS users can use Safari’s Add to Home Screen. Clearing site data or browser eviction removes offline availability.
+Production builds generate a content-hashed service worker from the built shell and bundled assets. A valid dictionary is persisted independently in Cache Storage only after engine checksum and schema validation; subsequent visits reuse it, and failed downloads fall back to the last validated dictionary. No IndexedDB or Web Worker is introduced. After the download completes and the service worker has installed the shell, search works offline without installation. A progress indicator replaces the permanent offline-ready label. Browser installation is offered where supported; iOS users can use Safari’s Add to Home Screen. Clearing site data or browser eviction removes offline availability.
+
+## Word-level meter (v0.3.0)
+
+The optional meter filter compares the selected pronunciation with candidates by syllable count or exact short/long/overlong syllable pattern (L/H/S), independently of the written-length limit. Ambiguous flat phoneme strings are skipped only when a meter constraint is active. This is intentionally not full contextual Persian verse scansion. No dictionary schema or Gzip artifact change is required. The wordmark uses the bundled font with a clipped accent highlight, pointer/touch tracking and randomized occasional blinks; animation is suppressed or reduced when requested by the OS.

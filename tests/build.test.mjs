@@ -11,9 +11,9 @@ test('landing page identifies Persian language and RTL direction', () => {
 });
 
 test('landing page contains the brand, motto, and loading status', () => {
-  assert.match(html, /<h1>جفنگ/);
+  assert.match(html, /<h1 id="wordmark"><span>جفنگ<\/span>/);
   assert.ok(html.includes('چون قافیه تنگ آید، شاعر به جفنگ آید.'));
-  assert.ok(html.includes('در حال بارگیری واژه‌نامه'));
+  assert.match(html, /<progress id="download"/);
 });
 
 test('built assets resolve beneath the GitHub Pages repository base', () => {
