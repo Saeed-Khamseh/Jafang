@@ -4,7 +4,7 @@
 
 - Current phase: v0.3.0 — post-Phase 4 syllable filters and compact UI
 - Last updated: 2026-12-23
-- Deployment status: v0.3.0 implementation locally tested; remote CI and Pages verification pending.
+- Deployment status: v0.3.0 deployed and verified; remote CI and Pages passed.
 
 ## Phase Checklist
 
@@ -149,3 +149,6 @@ Phase 3 complete. Await explicit owner approval to start Phase 4: Web Worker, of
 ## v0.3.0 — Syllable filters and responsive wordmark
 
 2026-12-23: Owner approved syllable filters, dynamic max-length minimum, compact selector and left-aligned top pronunciation label, icon-only GitHub link, no persistent offline status or empty-field prompt, and interactive Vazirmatn wordmark with randomized blinks. Engine uses conservative lazy L/H/S analysis without changing dictionary data. Exact verse scansion remains out of scope. Local unit/build, real-dictionary, Python and browser tests passed.
+
+2026-12-23: Release commit 0e25e4d6af2e25187929cf9e8658d6cb55324390 deployed successfully (CI 51348989554, Pages 51348989479). Local 17 build/engine, 4 real-dictionary, 8 Python and 5 browser tests passed; visual mobile/desktop inspection and idle blink cycle verified. Live HTML, JS, CSS, worker, manifest, and unchanged dictionary checksum verified.
+
